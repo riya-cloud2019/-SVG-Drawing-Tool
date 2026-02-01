@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SVG Dot Drawing with Undo</title>
+
+<style>
+  body { text-align:center; font-family:Arial; }
+  svg {
+    width: 80vw;
+    height: 60vh;
+    border: 2px dashed #ccc;
+    cursor: crosshair;
+  }
+  button { margin-left: 10px; }
+</style>
+</head>
+
+<body>
+
+<h3>Dot Drawing Tool</h3>
+
+Color:
+<input type="color" id="color" value="#1e73ff">
+<button onclick="undo()">Undo</button>
+
+<svg id="svg"></svg>
+
+<script>
+let svg = document.getElementById("svg");
+let color = document.getElementById("color");
+
+let draw = false;
+let lastX = 0, lastY = 0;
+let gap = 15;
+let dots = [];   // store dots for undo
+
+svg.onmousedown = e => {
+  draw = true;
+  lastX = e.offsetX;
+  lastY = e.offsetY;
+};
+
+svg.onmouseup = () => draw = false;
+
+svg.onmousemove = e => {
+  if(!draw) return;
+
+  let dx = e.offsetX - lastX;
+  let dy = e.offsetY - lastY;
+  let dist = Math.sqrt(dx*dx + dy*dy);
+
+  if(dist >= gap){
+    let dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("cx", e.offsetX);
+    dot.setAttribute("cy", e.offsetY);
+    dot.setAttribute("r", 6);
+    dot.setAttribute("fill", color.value);
+
+    svg.appendChild(dot);
+    dots.push(dot);   // save dot
+
+    lastX = e.offsetX;
+    lastY = e.offsetY;
+  }
+};
+
+// UNDO FUNCTION
+function undo(){
+  if(dots.length > 0){
+    let lastDot = dots.pop();
+    svg.removeChild(lastDot);
+  }
+}
+</script>
+
+</body>
+</html>
